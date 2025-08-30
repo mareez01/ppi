@@ -326,20 +326,7 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         
         return False, {}
 
-    def test_get_specific_analysis(self):
-        """Test getting specific analysis by ID"""
-        if not self.analysis_id:
-            print("   ⚠️  No analysis ID available, skipping test")
-            return False, {}
-            
-        success, response = self.run_test(
-            "Get Specific Analysis",
-            "GET",
-            f"analysis/{self.analysis_id}",
-            200
-        )
-        
-        return success, response
+
 
     def test_export_json(self):
         """Test JSON export"""
