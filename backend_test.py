@@ -171,14 +171,14 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         
         return False, {}
 
-    def test_analyze_protein_plain(self):
-        """Test protein analysis with plain text"""
+    def test_structure_analysis_plain(self):
+        """Test protein structure analysis with plain text"""
         plain_sequence = "ACDEFGHIKLMNPQRSTVWYACDEFGHIKLMNPQRSTVWYACDEFGHIKLMNPQRSTVWY"
         
         success, response = self.run_test(
-            "Protein Analysis (Plain)",
+            "Structure Analysis (Plain)",
             "POST",
-            "analyze",
+            "analyze-structure",
             200,
             data={
                 "sequence": plain_sequence,
