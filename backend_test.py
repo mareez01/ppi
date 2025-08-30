@@ -254,7 +254,7 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         short_success, _ = self.run_test(
             "Short Sequence (should fail)",
             "POST",
-            "analyze",
+            "analyze-structure",
             400,
             data={"sequence": "ACDEFG"}  # Only 6 amino acids
         )
@@ -264,7 +264,7 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         long_success, _ = self.run_test(
             "Long Sequence (should fail)",
             "POST",
-            "analyze",
+            "analyze-structure",
             400,
             data={"sequence": long_sequence}
         )
@@ -273,12 +273,21 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         invalid_success, _ = self.run_test(
             "Invalid Amino Acids (should fail)",
             "POST",
-            "analyze",
+            "analyze-structure",
             400,
             data={"sequence": "ACDEFGHIKLMNPQRSTVWYXZB"}  # Contains X, Z, B
         )
         
-        return short_success and long_success and invalid_success
+        # Test PPI with missing sequence
+        ppi_missing_success, _ = self.run_test(
+            "PPI Missing Sequence (should fail)",
+            "POST",
+            "predict-ppi",
+            422,  # Validation error
+            data={"sequence1": "ACDEFGHIKLMNPQRSTVWY"}  # Missing sequence2
+        )
+        
+        return short_success and long_success and invalid_success and ppi_missing_success
 
     def test_get_history(self):
         """Test getting analysis history"""
