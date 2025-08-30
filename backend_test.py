@@ -425,8 +425,8 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         return structure_success and ppi_success and history_success
 
 def main():
-    print("🧬 Starting Protein-AI Backend API Tests")
-    print("=" * 50)
+    print("🧬 Starting Protein-AI Bioinformatics Backend API Tests")
+    print("=" * 60)
     
     tester = ProteinAITester()
     
@@ -435,11 +435,11 @@ def main():
         ("Health Check", tester.test_health_check),
         ("Root Endpoint", tester.test_root_endpoint),
         ("User Registration", tester.test_register_user),
-        ("Protein Analysis (FASTA)", tester.test_analyze_protein_fasta),
-        ("Protein Analysis (Plain)", tester.test_analyze_protein_plain),
+        ("Structure Analysis (FASTA)", tester.test_structure_analysis_fasta),
+        ("Structure Analysis (Plain)", tester.test_structure_analysis_plain),
+        ("PPI Prediction", tester.test_ppi_prediction),
         ("Edge Cases", tester.test_analyze_edge_cases),
         ("Analysis History", tester.test_get_history),
-        ("Specific Analysis", tester.test_get_specific_analysis),
         ("JSON Export", tester.test_export_json),
         ("CSV Export", tester.test_export_csv),
         ("Unauthorized Access", tester.test_unauthorized_access),
