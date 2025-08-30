@@ -11,6 +11,7 @@ import { Progress } from "./components/ui/progress";
 import { Textarea } from "./components/ui/textarea";
 import { Label } from "./components/ui/label";
 import { Separator } from "./components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/ui/select";
 import { toast, Toaster } from "sonner";
 import { 
   DnaIcon, 
@@ -26,7 +27,14 @@ import {
   BarChart3,
   Microscope,
   Atom,
-  ChevronRight
+  ChevronRight,
+  Zap,
+  Link,
+  Pill,
+  Filter,
+  TrendingUp,
+  Activity,
+  Cpu
 } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -42,7 +50,6 @@ const useAuth = () => {
   useEffect(() => {
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-      // Decode JWT to get user info (simple decode, not verified)
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));
         setUser({ id: payload.user_id, email: payload.email });
@@ -82,7 +89,7 @@ const Navigation = ({ user, logout }) => {
             <h1 className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
               Protein-AI
             </h1>
-            <p className="text-sm text-emerald-600">Advanced Protein Analysis Platform</p>
+            <p className="text-sm text-emerald-600">Advanced Bioinformatics Platform</p>
           </div>
         </div>
         
@@ -210,8 +217,8 @@ const AuthPage = ({ login }) => {
   );
 };
 
-// Analysis Page Component
-const AnalysisPage = () => {
+// Protein Analysis Page Component
+const ProteinAnalysisPage = () => {
   const [sequence, setSequence] = useState("");
   const [sequenceName, setSequenceName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -225,13 +232,13 @@ const AnalysisPage = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post(`${API}/analyze`, {
+      const response = await axios.post(`${API}/analyze-structure`, {
         sequence: sequence.trim(),
         sequence_name: sequenceName.trim() || null
       });
       
       setResult(response.data);
-      toast.success("Analysis completed successfully!");
+      toast.success("Structure analysis completed!");
       
     } catch (error) {
       toast.error(error.response?.data?.detail || "Analysis failed");
@@ -240,37 +247,14 @@ const AnalysisPage = () => {
     }
   };
 
-  const handleExport = async (format) => {
-    if (!result) return;
-    
-    try {
-      const response = await axios.get(`${API}/export/${result.id}?format_type=${format}`);
-      
-      const blob = new Blob([format === 'csv' ? response.data.data : JSON.stringify(response.data.data, null, 2)], {
-        type: format === 'csv' ? 'text/csv' : 'application/json'
-      });
-      
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = response.data.filename;
-      a.click();
-      window.URL.revokeObjectURL(url);
-      
-      toast.success(`Exported as ${format.toUpperCase()}`);
-    } catch (error) {
-      toast.error("Export failed");
-    }
-  };
-
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-6">
+    <div className="space-y-6">
       <div className="text-center space-y-2">
         <h2 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-          Protein Sequence Analysis
+          Protein Structure Analysis
         </h2>
         <p className="text-emerald-600">
-          Upload or paste your protein sequence to get AI-powered structural insights
+          Analyze secondary structure composition of your protein sequence
         </p>
       </div>
 
@@ -294,7 +278,7 @@ const AnalysisPage = () => {
                 id="sequenceName"
                 value={sequenceName}
                 onChange={(e) => setSequenceName(e.target.value)}
-                placeholder="e.g., Protein X variant 1"
+                placeholder="e.g., Human Insulin"
                 className="border-emerald-200 focus:border-emerald-400"
               />
             </div>
@@ -305,13 +289,10 @@ const AnalysisPage = () => {
                 id="sequence"
                 value={sequence}
                 onChange={(e) => setSequence(e.target.value)}
-                placeholder="Paste your protein sequence here...&#10;&#10;Example:&#10;>Sequence_1&#10;MKTVRQERLKSIVRILERSKEPVSGAQLAEELSVSRQVIVQDIAYLRSLGYNIVATPRGYVLAGG"
+                placeholder="Paste your protein sequence here...&#10;&#10;Example:&#10;>Human_Insulin&#10;MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPLALEGSLQKRGIVEQCCTSICSLYQLENYCN"
                 rows={8}
                 className="border-emerald-200 focus:border-emerald-400 font-mono text-sm"
               />
-              <p className="text-xs text-emerald-500 mt-1">
-                Supports FASTA format or plain amino acid sequences (10-5000 residues)
-              </p>
             </div>
             
             <Button 
@@ -322,9 +303,9 @@ const AnalysisPage = () => {
               {loading ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               ) : (
-                <FlaskConical className="h-4 w-4 mr-2" />
+                <Atom className="h-4 w-4 mr-2" />
               )}
-              {loading ? "Analyzing..." : "Analyze Sequence"}
+              {loading ? "Analyzing..." : "Analyze Structure"}
             </Button>
           </CardContent>
         </Card>
@@ -334,37 +315,15 @@ const AnalysisPage = () => {
           <CardHeader className="bg-gradient-to-r from-emerald-50 to-cyan-50">
             <CardTitle className="flex items-center text-emerald-700">
               <BarChart3 className="h-5 w-5 mr-2" />
-              Analysis Results
+              Structure Results
             </CardTitle>
-            {result && (
-              <div className="flex space-x-2">
-                <Button 
-                  onClick={() => handleExport('json')}
-                  size="sm" 
-                  variant="outline"
-                  className="border-emerald-200 text-emerald-700"
-                >
-                  <Download className="h-3 w-3 mr-1" />
-                  JSON
-                </Button>
-                <Button 
-                  onClick={() => handleExport('csv')}
-                  size="sm" 
-                  variant="outline"
-                  className="border-emerald-200 text-emerald-700"
-                >
-                  <Download className="h-3 w-3 mr-1" />
-                  CSV
-                </Button>
-              </div>
-            )}
           </CardHeader>
           
           <CardContent>
             {!result ? (
               <div className="text-center py-8 text-emerald-500">
                 <Microscope className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>Analysis results will appear here</p>
+                <p>Structure analysis results will appear here</p>
               </div>
             ) : (
               <div className="space-y-6">
@@ -373,26 +332,35 @@ const AnalysisPage = () => {
                   <h3 className="font-semibold text-emerald-700">
                     {result.sequence_name || "Unnamed Sequence"}
                   </h3>
-                  <p className="text-sm text-emerald-600">
-                    Length: {result.results.sequence_length} residues | 
-                    Confidence: {(result.results.confidence_score * 100).toFixed(1)}%
-                  </p>
+                  <div className="text-sm text-emerald-600 mt-1 space-y-1">
+                    <p>Length: {result.sequence_length} residues</p>
+                    <p>Molecular Weight: {result.molecular_weight} Da</p>
+                    <p>Isoelectric Point: {result.isoelectric_point}</p>
+                    <p>Instability Index: {result.instability_index}</p>
+                  </div>
                 </div>
 
-                {/* Secondary Structure */}
+                {/* Secondary Structure Chart */}
                 <div>
                   <h4 className="font-semibold text-emerald-700 mb-3 flex items-center">
                     <Atom className="h-4 w-4 mr-2" />
-                    Secondary Structure
+                    Secondary Structure Composition
                   </h4>
                   <div className="space-y-3">
-                    {Object.entries(result.results.secondary_structure).map(([type, value]) => (
+                    {Object.entries(result.secondary_structure).map(([type, value]) => (
                       <div key={type}>
                         <div className="flex justify-between text-sm mb-1">
                           <span className="capitalize text-emerald-600">{type.replace('_', ' ')}</span>
                           <span className="text-emerald-700 font-medium">{value}%</span>
                         </div>
-                        <Progress value={value} className="h-2" />
+                        <Progress 
+                          value={value} 
+                          className="h-3"
+                          style={{
+                            background: type === 'alpha_helix' ? '#ef4444' : 
+                                      type === 'beta_sheet' ? '#3b82f6' : '#10b981'
+                          }}
+                        />
                       </div>
                     ))}
                   </div>
@@ -400,46 +368,20 @@ const AnalysisPage = () => {
 
                 <Separator />
 
-                {/* Domains */}
+                {/* Amino Acid Composition */}
                 <div>
-                  <h4 className="font-semibold text-emerald-700 mb-3">Predicted Domains</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {result.results.domains.map((domain, idx) => (
-                      <Badge key={idx} variant="secondary" className="bg-emerald-100 text-emerald-700">
-                        {domain}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Motifs */}
-                <div>
-                  <h4 className="font-semibold text-emerald-700 mb-3">Sequence Motifs</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {result.results.motifs.map((motif, idx) => (
-                      <Badge key={idx} variant="outline" className="border-cyan-200 text-cyan-700">
-                        {motif}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Mutation Effects */}
-                <div>
-                  <h4 className="font-semibold text-emerald-700 mb-3">Mutation Impact Prediction</h4>
-                  <div className="bg-gray-50 p-3 rounded-lg space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Stability Impact:</span>
-                      <span className="font-medium">{result.results.mutation_effects.stability_impact}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Function Impact:</span>
-                      <span className="font-medium">{result.results.mutation_effects.function_impact}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-600">Pathogenicity Score:</span>
-                      <span className="font-medium">{result.results.mutation_effects.pathogenicity_score}</span>
-                    </div>
+                  <h4 className="font-semibold text-emerald-700 mb-3">Top Amino Acids</h4>
+                  <div className="grid grid-cols-3 gap-2">
+                    {Object.entries(result.amino_acid_composition)
+                      .sort((a, b) => b[1] - a[1])
+                      .slice(0, 6)
+                      .map(([aa, percent]) => (
+                        <div key={aa} className="bg-gray-50 p-2 rounded text-center">
+                          <div className="font-mono font-bold text-emerald-700">{aa}</div>
+                          <div className="text-xs text-gray-600">{percent}%</div>
+                        </div>
+                      ))
+                    }
                   </div>
                 </div>
               </div>
@@ -451,141 +393,287 @@ const AnalysisPage = () => {
   );
 };
 
-// History Page Component
-const HistoryPage = () => {
-  const [analyses, setAnalyses] = useState([]);
-  const [loading, setLoading] = useState(true);
+// PPI & Drug Prediction Page Component
+const PPIAnalysisPage = () => {
+  const [sequence1, setSequence1] = useState("");
+  const [sequence2, setSequence2] = useState("");
+  const [sequence1Name, setSequence1Name] = useState("");
+  const [sequence2Name, setSequence2Name] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [drugFilter, setDrugFilter] = useState("all");
 
-  useEffect(() => {
-    fetchHistory();
-  }, []);
+  const handleAnalyze = async () => {
+    if (!sequence1.trim() || !sequence2.trim()) {
+      toast.error("Please enter both protein sequences");
+      return;
+    }
 
-  const fetchHistory = async () => {
+    setLoading(true);
     try {
-      const response = await axios.get(`${API}/history`);
-      setAnalyses(response.data);
+      const response = await axios.post(`${API}/predict-ppi`, {
+        sequence1: sequence1.trim(),
+        sequence2: sequence2.trim(),
+        sequence1_name: sequence1Name.trim() || "Protein 1",
+        sequence2_name: sequence2Name.trim() || "Protein 2"
+      });
+      
+      setResult(response.data);
+      toast.success("PPI analysis completed!");
+      
     } catch (error) {
-      toast.error("Failed to load analysis history");
+      toast.error(error.response?.data?.detail || "Analysis failed");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleExport = async (analysisId, format) => {
-    try {
-      const response = await axios.get(`${API}/export/${analysisId}?format_type=${format}`);
-      
-      const blob = new Blob([format === 'csv' ? response.data.data : JSON.stringify(response.data.data, null, 2)], {
-        type: format === 'csv' ? 'text/csv' : 'application/json'
-      });
-      
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = response.data.filename;
-      a.click();
-      window.URL.revokeObjectURL(url);
-      
-      toast.success(`Exported as ${format.toUpperCase()}`);
-    } catch (error) {
-      toast.error("Export failed");
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
-      </div>
-    );
-  }
+  const filteredDrugs = result?.candidate_drugs?.filter(drug => {
+    if (drugFilter === "all") return true;
+    return drug.type === drugFilter;
+  }) || [];
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
-      <div className="mb-6">
+    <div className="space-y-6">
+      <div className="text-center space-y-2">
         <h2 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-          Analysis History
+          Protein-Protein Interaction & Drug Prediction
         </h2>
-        <p className="text-emerald-600 mt-2">
-          View and export your previous protein sequence analyses
+        <p className="text-emerald-600">
+          Predict interactions between two proteins and discover candidate drugs
         </p>
       </div>
 
-      {analyses.length === 0 ? (
-        <Card className="text-center py-12">
-          <CardContent>
-            <History className="h-12 w-12 mx-auto mb-4 text-emerald-400" />
-            <h3 className="text-lg font-semibold text-emerald-700 mb-2">No analyses yet</h3>
-            <p className="text-emerald-600">Start by analyzing your first protein sequence!</p>
+      {/* Input Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="border-emerald-100 shadow-lg">
+          <CardHeader className="bg-gradient-to-r from-emerald-50 to-cyan-50">
+            <CardTitle className="flex items-center text-emerald-700">
+              <Link className="h-5 w-5 mr-2" />
+              Protein Sequences
+            </CardTitle>
+            <CardDescription className="text-emerald-600">
+              Enter two protein sequences to analyze their interaction
+            </CardDescription>
+          </CardHeader>
+          
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label className="text-emerald-700">Protein 1 Name</Label>
+                <Input
+                  value={sequence1Name}
+                  onChange={(e) => setSequence1Name(e.target.value)}
+                  placeholder="e.g., p53"
+                  className="border-emerald-200 focus:border-emerald-400"
+                />
+              </div>
+              <div>
+                <Label className="text-emerald-700">Protein 2 Name</Label>
+                <Input
+                  value={sequence2Name}
+                  onChange={(e) => setSequence2Name(e.target.value)}
+                  placeholder="e.g., MDM2"
+                  className="border-emerald-200 focus:border-emerald-400"
+                />
+              </div>
+            </div>
+            
+            <div>
+              <Label className="text-emerald-700">Protein 1 Sequence</Label>
+              <Textarea
+                value={sequence1}
+                onChange={(e) => setSequence1(e.target.value)}
+                placeholder="Enter first protein sequence..."
+                rows={4}
+                className="border-emerald-200 focus:border-emerald-400 font-mono text-sm"
+              />
+            </div>
+            
+            <div>
+              <Label className="text-emerald-700">Protein 2 Sequence</Label>
+              <Textarea
+                value={sequence2}
+                onChange={(e) => setSequence2(e.target.value)}
+                placeholder="Enter second protein sequence..."
+                rows={4}
+                className="border-emerald-200 focus:border-emerald-400 font-mono text-sm"
+              />
+            </div>
+            
+            <Button 
+              onClick={handleAnalyze} 
+              disabled={loading || !sequence1.trim() || !sequence2.trim()}
+              className="w-full bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-600 hover:to-cyan-700"
+            >
+              {loading ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <Zap className="h-4 w-4 mr-2" />
+              )}
+              {loading ? "Analyzing..." : "Predict Interaction"}
+            </Button>
           </CardContent>
         </Card>
-      ) : (
-        <div className="space-y-4">
-          {analyses.map((analysis) => (
-            <Card key={analysis.id} className="border-emerald-100 shadow-md hover:shadow-lg transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-emerald-700 text-lg">
-                      {analysis.sequence_name || "Unnamed Sequence"}
-                    </h3>
-                    <p className="text-emerald-600 text-sm mb-2">
-                      {new Date(analysis.created_at).toLocaleDateString()} • 
-                      {analysis.results.sequence_length} residues
-                    </p>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                      <div className="bg-emerald-50 p-3 rounded-lg">
-                        <div className="text-xs text-emerald-600 uppercase tracking-wide">Structure</div>
-                        <div className="text-sm font-medium text-emerald-700">
-                          α: {analysis.results.secondary_structure.alpha_helix}% |
-                          β: {analysis.results.secondary_structure.beta_sheet}% |
-                          coil: {analysis.results.secondary_structure.coil}%
-                        </div>
+
+        {/* Interaction Results */}
+        <Card className="border-emerald-100 shadow-lg">
+          <CardHeader className="bg-gradient-to-r from-emerald-50 to-cyan-50">
+            <CardTitle className="flex items-center text-emerald-700">
+              <Activity className="h-5 w-5 mr-2" />
+              Interaction Prediction
+            </CardTitle>
+          </CardHeader>
+          
+          <CardContent>
+            {!result ? (
+              <div className="text-center py-8 text-emerald-500">
+                <Link className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>Interaction prediction will appear here</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {/* Interaction Status */}
+                <div className={`p-4 rounded-lg ${result.interaction ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className={`font-semibold ${result.interaction ? 'text-green-700' : 'text-red-700'}`}>
+                        {result.interaction ? 'Interaction Predicted' : 'No Interaction Predicted'}
+                      </h3>
+                      <p className={`text-sm ${result.interaction ? 'text-green-600' : 'text-red-600'}`}>
+                        {result.sequence1_name} ↔ {result.sequence2_name}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <div className={`text-2xl font-bold ${result.interaction ? 'text-green-700' : 'text-red-700'}`}>
+                        {(result.confidence * 100).toFixed(1)}%
                       </div>
-                      
-                      <div className="bg-cyan-50 p-3 rounded-lg">
-                        <div className="text-xs text-cyan-600 uppercase tracking-wide">Domains</div>
-                        <div className="text-sm font-medium text-cyan-700">
-                          {analysis.results.domains.slice(0, 2).join(", ")}
-                          {analysis.results.domains.length > 2 && "..."}
-                        </div>
-                      </div>
-                      
-                      <div className="bg-blue-50 p-3 rounded-lg">
-                        <div className="text-xs text-blue-600 uppercase tracking-wide">Confidence</div>
-                        <div className="text-sm font-medium text-blue-700">
-                          {(analysis.results.confidence_score * 100).toFixed(1)}%
-                        </div>
-                      </div>
+                      <div className="text-xs text-gray-600">Confidence</div>
                     </div>
                   </div>
-                  
-                  <div className="flex space-x-2 ml-4">
-                    <Button 
-                      onClick={() => handleExport(analysis.id, 'json')}
-                      size="sm" 
-                      variant="outline"
-                      className="border-emerald-200 text-emerald-700"
-                    >
-                      <Download className="h-3 w-3 mr-1" />
-                      JSON
-                    </Button>
-                    <Button 
-                      onClick={() => handleExport(analysis.id, 'csv')}
-                      size="sm" 
-                      variant="outline"
-                      className="border-emerald-200 text-emerald-700"
-                    >
-                      <Download className="h-3 w-3 mr-1" />
-                      CSV
-                    </Button>
+                </div>
+
+                {/* Interaction Features */}
+                {result.interaction_details && (
+                  <div>
+                    <h4 className="font-semibold text-emerald-700 mb-3">Analysis Features</h4>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      {Object.entries(result.interaction_details).map(([feature, value]) => (
+                        <div key={feature} className="bg-gray-50 p-2 rounded">
+                          <div className="font-medium text-gray-700 capitalize">
+                            {feature.replace('_', ' ')}
+                          </div>
+                          <div className="text-emerald-600">{value}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Sequence Info */}
+                <div className="bg-emerald-50 p-3 rounded-lg text-sm">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <span className="font-medium text-emerald-700">{result.sequence1_name}:</span>
+                      <span className="text-emerald-600 ml-2">{result.sequence1_length} residues</span>
+                    </div>
+                    <div>
+                      <span className="font-medium text-emerald-700">{result.sequence2_name}:</span>
+                      <span className="text-emerald-600 ml-2">{result.sequence2_length} residues</span>
+                    </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Drug Candidates Table */}
+      {result && result.candidate_drugs && result.candidate_drugs.length > 0 && (
+        <Card className="border-emerald-100 shadow-lg">
+          <CardHeader className="bg-gradient-to-r from-emerald-50 to-cyan-50">
+            <CardTitle className="flex items-center justify-between text-emerald-700">
+              <div className="flex items-center">
+                <Pill className="h-5 w-5 mr-2" />
+                Candidate Drugs ({filteredDrugs.length})
+              </div>
+              <div className="flex items-center space-x-2">
+                <Filter className="h-4 w-4 text-emerald-600" />
+                <Select value={drugFilter} onValueChange={setDrugFilter}>
+                  <SelectTrigger className="w-32 text-sm">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Types</SelectItem>
+                    <SelectItem value="inhibitor">Inhibitor</SelectItem>
+                    <SelectItem value="stabilizer">Stabilizer</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardTitle>
+            <CardDescription className="text-emerald-600">
+              Predicted drugs that may modulate the protein interaction
+            </CardDescription>
+          </CardHeader>
+          
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-emerald-100">
+                    <th className="text-left p-3 font-semibold text-emerald-700">Drug Name</th>
+                    <th className="text-left p-3 font-semibold text-emerald-700">Target</th>
+                    <th className="text-left p-3 font-semibold text-emerald-700">Type</th>
+                    <th className="text-left p-3 font-semibold text-emerald-700">Score</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredDrugs.map((drug, index) => (
+                    <tr key={index} className="border-b border-gray-100 hover:bg-emerald-50">
+                      <td className="p-3">
+                        <div className="font-medium text-emerald-700">{drug.name}</div>
+                      </td>
+                      <td className="p-3">
+                        <Badge variant="outline" className="border-emerald-200 text-emerald-700">
+                          {drug.target}
+                        </Badge>
+                      </td>
+                      <td className="p-3">
+                        <Badge 
+                          variant={drug.type === 'inhibitor' ? 'destructive' : 'secondary'}
+                          className={drug.type === 'inhibitor' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}
+                        >
+                          {drug.type}
+                        </Badge>
+                      </td>
+                      <td className="p-3">
+                        <div className="flex items-center space-x-2">
+                          <div className="flex-1 bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-gradient-to-r from-emerald-500 to-cyan-600 h-2 rounded-full"
+                              style={{ width: `${drug.score * 100}%` }}
+                            />
+                          </div>
+                          <span className="text-sm font-medium text-emerald-700">
+                            {(drug.score * 100).toFixed(0)}%
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            
+            {filteredDrugs.length === 0 && (
+              <div className="text-center py-8 text-gray-500">
+                <Pill className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>No drugs found matching the selected filter</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       )}
     </div>
   );
@@ -606,32 +694,32 @@ function App() {
               <Navigation user={auth.user} logout={auth.logout} />
               
               <main className="py-8">
-                <Tabs defaultValue="analyze" className="max-w-6xl mx-auto px-6">
+                <Tabs defaultValue="protein-analysis" className="max-w-7xl mx-auto px-6">
                   <div className="flex justify-center mb-8">
-                    <TabsList className="grid w-full max-w-md grid-cols-2 bg-emerald-50 border-emerald-200">
+                    <TabsList className="grid w-full max-w-2xl grid-cols-2 bg-emerald-50 border-emerald-200">
                       <TabsTrigger 
-                        value="analyze" 
+                        value="protein-analysis" 
                         className="data-[state=active]:bg-white data-[state=active]:text-emerald-700"
                       >
-                        <FlaskConical className="h-4 w-4 mr-2" />
-                        Analyze
+                        <Atom className="h-4 w-4 mr-2" />
+                        Protein Analysis
                       </TabsTrigger>
                       <TabsTrigger 
-                        value="history"
+                        value="ppi-prediction"
                         className="data-[state=active]:bg-white data-[state=active]:text-emerald-700"
                       >
-                        <History className="h-4 w-4 mr-2" />
-                        History
+                        <Zap className="h-4 w-4 mr-2" />
+                        PPI & Drug Prediction
                       </TabsTrigger>
                     </TabsList>
                   </div>
                   
-                  <TabsContent value="analyze">
-                    <AnalysisPage />
+                  <TabsContent value="protein-analysis">
+                    <ProteinAnalysisPage />
                   </TabsContent>
                   
-                  <TabsContent value="history">
-                    <HistoryPage />
+                  <TabsContent value="ppi-prediction">
+                    <PPIAnalysisPage />
                   </TabsContent>
                 </Tabs>
               </main>
