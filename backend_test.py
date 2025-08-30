@@ -300,6 +300,28 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         
         if success and isinstance(response, list):
             print(f"   Found {len(response)} analyses in history")
+            
+            # Test filtering by analysis type
+            structure_success, structure_response = self.run_test(
+                "Get Structure Analysis History",
+                "GET",
+                "history?analysis_type=structure",
+                200
+            )
+            
+            ppi_success, ppi_response = self.run_test(
+                "Get PPI Analysis History", 
+                "GET",
+                "history?analysis_type=ppi",
+                200
+            )
+            
+            if structure_success and isinstance(structure_response, list):
+                print(f"   Structure analyses: {len(structure_response)}")
+            
+            if ppi_success and isinstance(ppi_response, list):
+                print(f"   PPI analyses: {len(ppi_response)}")
+            
             return True, response
         
         return False, {}
