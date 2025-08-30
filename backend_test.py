@@ -118,42 +118,54 @@ class ProteinAITester:
         
         return False, {}
 
-    def test_analyze_protein_fasta(self):
-        """Test protein analysis with FASTA format"""
-        fasta_sequence = ">Test Protein\nMKTVRQERLKSIVRILERSKEPVSGAQLAEELSVSRQVIVQDIAYLRSLGYNIVATPRGYVLAGG"
+    def test_structure_analysis_fasta(self):
+        """Test protein structure analysis with FASTA format"""
+        # Human Insulin sequence from the request
+        fasta_sequence = """>Human_Insulin
+MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPLALEGSLQKRGIVEQCCTSICSLYQLENYCN"""
         
         success, response = self.run_test(
-            "Protein Analysis (FASTA)",
+            "Structure Analysis (FASTA)",
             "POST",
-            "analyze",
+            "analyze-structure",
             200,
             data={
                 "sequence": fasta_sequence,
-                "sequence_name": "Test FASTA Protein"
+                "sequence_name": "Human Insulin"
             }
         )
         
         if success and isinstance(response, dict):
-            self.analysis_id = response.get('id')
-            print(f"   Analysis ID: {self.analysis_id}")
+            self.structure_analysis_id = response.get('analysis_id')
+            print(f"   Analysis ID: {self.structure_analysis_id}")
             
-            # Validate response structure
-            required_fields = ['id', 'user_id', 'sequence', 'results', 'created_at']
+            # Validate response structure for new bioinformatics API
+            required_fields = ['sequence_name', 'sequence_length', 'secondary_structure', 
+                             'amino_acid_composition', 'molecular_weight', 'isoelectric_point', 
+                             'instability_index', 'analysis_id', 'created_at']
             missing_fields = [field for field in required_fields if field not in response]
             if missing_fields:
                 print(f"   ⚠️  Missing fields: {missing_fields}")
+                return False, response
             
-            # Validate results structure
-            if 'results' in response:
-                results = response['results']
-                required_result_fields = ['secondary_structure', 'domains', 'motifs', 'confidence_score', 'sequence_length']
-                missing_result_fields = [field for field in required_result_fields if field not in results]
-                if missing_result_fields:
-                    print(f"   ⚠️  Missing result fields: {missing_result_fields}")
+            # Validate secondary structure
+            if 'secondary_structure' in response:
+                ss = response['secondary_structure']
+                required_ss_fields = ['alpha_helix', 'beta_sheet', 'coil']
+                missing_ss_fields = [field for field in required_ss_fields if field not in ss]
+                if missing_ss_fields:
+                    print(f"   ⚠️  Missing secondary structure fields: {missing_ss_fields}")
                 else:
-                    print(f"   ✅ All result fields present")
-                    print(f"   Sequence length: {results.get('sequence_length')}")
-                    print(f"   Confidence: {results.get('confidence_score')}")
+                    print(f"   ✅ Secondary structure complete")
+                    print(f"   Alpha helix: {ss.get('alpha_helix')}%")
+                    print(f"   Beta sheet: {ss.get('beta_sheet')}%")
+                    print(f"   Coil: {ss.get('coil')}%")
+            
+            # Validate biochemical properties
+            print(f"   Sequence length: {response.get('sequence_length')}")
+            print(f"   Molecular weight: {response.get('molecular_weight')} Da")
+            print(f"   Isoelectric point: {response.get('isoelectric_point')}")
+            print(f"   Instability index: {response.get('instability_index')}")
             
             return True, response
         
