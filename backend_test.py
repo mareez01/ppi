@@ -396,12 +396,20 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         self.token = None
         
         # Test protected endpoints
-        analyze_success, _ = self.run_test(
-            "Analyze without auth (should fail)",
+        structure_success, _ = self.run_test(
+            "Structure Analysis without auth (should fail)",
             "POST",
-            "analyze",
+            "analyze-structure",
             401,
             data={"sequence": "ACDEFGHIKLMNPQRSTVWY"}
+        )
+        
+        ppi_success, _ = self.run_test(
+            "PPI Prediction without auth (should fail)",
+            "POST",
+            "predict-ppi",
+            401,
+            data={"sequence1": "ACDEFGHIKLMNPQRSTVWY", "sequence2": "ACDEFGHIKLMNPQRSTVWY"}
         )
         
         history_success, _ = self.run_test(
@@ -414,7 +422,7 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         # Restore token
         self.token = original_token
         
-        return analyze_success and history_success
+        return structure_success and ppi_success and history_success
 
 def main():
     print("🧬 Starting Protein-AI Backend API Tests")
