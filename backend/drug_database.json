@@ -1,0 +1,162 @@
+[
+  {
+    "name": "Aspirin",
+    "target": "COX1",
+    "type": "inhibitor",
+    "molecular_weight": 180.16,
+    "drug_likeness": 0.85,
+    "target_keywords": ["cyclooxygenase", "inflammatory", "pain", "cox"]
+  },
+  {
+    "name": "Ibuprofen",
+    "target": "COX2",
+    "type": "inhibitor", 
+    "molecular_weight": 206.28,
+    "drug_likeness": 0.82,
+    "target_keywords": ["cyclooxygenase", "inflammatory", "nsaid", "cox"]
+  },
+  {
+    "name": "Metformin",
+    "target": "AMPK",
+    "type": "stabilizer",
+    "molecular_weight": 129.16,
+    "drug_likeness": 0.78,
+    "target_keywords": ["kinase", "metabolic", "diabetes", "glucose"]
+  },
+  {
+    "name": "Atorvastatin",
+    "target": "HMG-CoA",
+    "type": "inhibitor",
+    "molecular_weight": 558.64,
+    "drug_likeness": 0.91,
+    "target_keywords": ["reductase", "cholesterol", "statin", "lipid"]
+  },
+  {
+    "name": "Warfarin",
+    "target": "VKORC1",
+    "type": "inhibitor",
+    "molecular_weight": 308.33,
+    "drug_likeness": 0.87,
+    "target_keywords": ["coagulation", "blood", "vitamin", "clotting"]
+  },
+  {
+    "name": "Insulin",
+    "target": "INSR",
+    "type": "stabilizer",
+    "molecular_weight": 5808.0,
+    "drug_likeness": 0.95,
+    "target_keywords": ["receptor", "diabetes", "glucose", "metabolic"]
+  },
+  {
+    "name": "Paclitaxel",
+    "target": "TUBB",
+    "type": "stabilizer",
+    "molecular_weight": 853.91,
+    "drug_likeness": 0.89,
+    "target_keywords": ["tubulin", "cancer", "microtubule", "mitosis"]
+  },
+  {
+    "name": "Doxorubicin",
+    "target": "TOP2A",
+    "type": "inhibitor",
+    "molecular_weight": 543.52,
+    "drug_likeness": 0.88,
+    "target_keywords": ["topoisomerase", "dna", "cancer", "intercalating"]
+  },
+  {
+    "name": "Sildenafil",
+    "target": "PDE5A",
+    "type": "inhibitor",
+    "molecular_weight": 474.58,
+    "drug_likeness": 0.84,
+    "target_keywords": ["phosphodiesterase", "cyclic", "vascular", "erectile"]
+  },
+  {
+    "name": "Captopril",
+    "target": "ACE",
+    "type": "inhibitor",
+    "molecular_weight": 217.29,
+    "drug_likeness": 0.79,
+    "target_keywords": ["angiotensin", "converting", "enzyme", "hypertension"]
+  },
+  {
+    "name": "Furosemide",
+    "target": "SLC12A1",
+    "type": "inhibitor",
+    "molecular_weight": 330.74,
+    "drug_likeness": 0.81,
+    "target_keywords": ["diuretic", "sodium", "chloride", "transporter"]
+  },
+  {
+    "name": "Propranolol",
+    "target": "ADRB1",
+    "type": "inhibitor", 
+    "molecular_weight": 259.34,
+    "drug_likeness": 0.83,
+    "target_keywords": ["beta", "blocker", "adrenergic", "receptor"]
+  },
+  {
+    "name": "Levothyroxine",
+    "target": "THRA",
+    "type": "stabilizer",
+    "molecular_weight": 776.87,
+    "drug_likeness": 0.86,
+    "target_keywords": ["thyroid", "hormone", "receptor", "metabolism"]
+  },
+  {
+    "name": "Rituximab",
+    "target": "MS4A1",
+    "type": "inhibitor",
+    "molecular_weight": 144190.0,
+    "drug_likeness": 0.93,
+    "target_keywords": ["cd20", "lymphoma", "antibody", "b-cell"]
+  },
+  {
+    "name": "Bevacizumab",
+    "target": "VEGFA",
+    "type": "inhibitor",
+    "molecular_weight": 149000.0,
+    "drug_likeness": 0.92,
+    "target_keywords": ["vegf", "angiogenesis", "cancer", "antibody"]
+  },
+  {
+    "name": "Epinephrine",
+    "target": "ADRA1A",
+    "type": "stabilizer",
+    "molecular_weight": 183.20,
+    "drug_likeness": 0.80,
+    "target_keywords": ["adrenergic", "receptor", "emergency", "adrenaline"]
+  },
+  {
+    "name": "Morphine",
+    "target": "OPRM1",
+    "type": "stabilizer",
+    "molecular_weight": 285.34,
+    "drug_likeness": 0.77,
+    "target_keywords": ["opioid", "receptor", "pain", "analgesic"]
+  },
+  {
+    "name": "Digoxin",
+    "target": "ATP1A1",
+    "type": "inhibitor",
+    "molecular_weight": 780.94,
+    "drug_likeness": 0.75,
+    "target_keywords": ["sodium", "potassium", "atpase", "cardiac"]
+  },
+  {
+    "name": "Tamoxifen",
+    "target": "ESR1",
+    "type": "inhibitor",
+    "molecular_weight": 371.51,
+    "drug_likeness": 0.85,
+    "target_keywords": ["estrogen", "receptor", "breast", "cancer"]
+  },
+  {
+    "name": "Cyclosporine",
+    "target": "PPP3CA",
+    "type": "inhibitor",
+    "molecular_weight": 1202.61,
+    "drug_likeness": 0.88,
+    "target_keywords": ["calcineurin", "immunosuppressive", "transplant", "phosphatase"]
+  }
+]
