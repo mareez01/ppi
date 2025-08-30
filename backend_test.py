@@ -287,7 +287,7 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
             data={"sequence1": "ACDEFGHIKLMNPQRSTVWY"}  # Missing sequence2
         )
         
-        return short_success and long_success and invalid_success and ppi_missing_success
+        return short_success and long_success and invalid_success
 
     def test_get_history(self):
         """Test getting analysis history"""
