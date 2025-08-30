@@ -321,6 +321,10 @@ async def export_analysis(
     if not analysis:
         raise HTTPException(status_code=404, detail="Analysis not found")
     
+    # Remove MongoDB's _id field to avoid serialization issues
+    if '_id' in analysis:
+        del analysis['_id']
+    
     if format_type.lower() == "csv":
         # Simple CSV export
         csv_data = f"""Analysis ID,Sequence Name,Sequence Length,Alpha Helix %,Beta Sheet %,Coil %,Domains,Confidence Score,Created At
