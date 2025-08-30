@@ -188,6 +188,64 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         
         return success, response
 
+    def test_ppi_prediction(self):
+        """Test protein-protein interaction prediction"""
+        # p53 and MDM2 sequences from the request
+        p53_sequence = "MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCSDSDGLAPPQHLIRVEGNLRVEYLDDRNTFRHSVVVPYEPPEVGSDCTTIHYNYMCNSSCMGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD"
+        mdm2_sequence = "MCNTNMSVPTDGAVTTSQIPASEQETLVRPKPLLLKLLKSVGAQKDTYTMKEVLFYLGQYIMTKRLYDEKQQHIVYCSNDLLGDLFGVPSFSVKEHRKIYTMIYRNLVVVNQQESSDSGTSVSEN"
+        
+        success, response = self.run_test(
+            "PPI Prediction (p53-MDM2)",
+            "POST",
+            "predict-ppi",
+            200,
+            data={
+                "sequence1": p53_sequence,
+                "sequence2": mdm2_sequence,
+                "sequence1_name": "p53",
+                "sequence2_name": "MDM2"
+            }
+        )
+        
+        if success and isinstance(response, dict):
+            self.ppi_analysis_id = response.get('analysis_id')
+            print(f"   Analysis ID: {self.ppi_analysis_id}")
+            
+            # Validate response structure for PPI prediction
+            required_fields = ['sequence1_name', 'sequence2_name', 'sequence1_length', 
+                             'sequence2_length', 'interaction', 'confidence', 
+                             'candidate_drugs', 'interaction_details', 'analysis_id', 'created_at']
+            missing_fields = [field for field in required_fields if field not in response]
+            if missing_fields:
+                print(f"   ⚠️  Missing fields: {missing_fields}")
+                return False, response
+            
+            # Validate interaction prediction
+            print(f"   Interaction predicted: {response.get('interaction')}")
+            print(f"   Confidence: {response.get('confidence')}")
+            print(f"   Sequence 1 ({response.get('sequence1_name')}): {response.get('sequence1_length')} residues")
+            print(f"   Sequence 2 ({response.get('sequence2_name')}): {response.get('sequence2_length')} residues")
+            
+            # Validate interaction details
+            if 'interaction_details' in response:
+                details = response['interaction_details']
+                print(f"   Interaction features: {list(details.keys())}")
+            
+            # Validate candidate drugs
+            if 'candidate_drugs' in response:
+                drugs = response['candidate_drugs']
+                print(f"   Candidate drugs found: {len(drugs)}")
+                if drugs:
+                    print(f"   Top drug: {drugs[0].get('name')} (score: {drugs[0].get('score')})")
+                    # Check drug types
+                    inhibitors = [d for d in drugs if d.get('type') == 'inhibitor']
+                    stabilizers = [d for d in drugs if d.get('type') == 'stabilizer']
+                    print(f"   Inhibitors: {len(inhibitors)}, Stabilizers: {len(stabilizers)}")
+            
+            return True, response
+        
+        return False, {}
+
     def test_analyze_edge_cases(self):
         """Test protein analysis edge cases"""
         print("\n📋 Testing Edge Cases:")
