@@ -343,14 +343,15 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
 
     def test_export_json(self):
         """Test JSON export"""
-        if not self.analysis_id:
+        analysis_id = self.structure_analysis_id or self.ppi_analysis_id
+        if not analysis_id:
             print("   ⚠️  No analysis ID available, skipping test")
             return False, {}
             
         success, response = self.run_test(
             "Export Analysis (JSON)",
             "GET",
-            f"export/{self.analysis_id}?format_type=json",
+            f"export/{analysis_id}?format_type=json",
             200
         )
         
@@ -364,14 +365,15 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
 
     def test_export_csv(self):
         """Test CSV export"""
-        if not self.analysis_id:
+        analysis_id = self.structure_analysis_id or self.ppi_analysis_id
+        if not analysis_id:
             print("   ⚠️  No analysis ID available, skipping test")
             return False, {}
             
         success, response = self.run_test(
             "Export Analysis (CSV)",
             "GET",
-            f"export/{self.analysis_id}?format_type=csv",
+            f"export/{analysis_id}?format_type=csv",
             200
         )
         
